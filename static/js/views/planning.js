@@ -20,6 +20,26 @@ async function loadTrainingPlan(){
   }catch(e){}
 }
 
+// ── Notes du coach (lues chaque matin par la routine) ──
+async function openCoachNotes(){
+  document.getElementById('coachNotesOverlay').style.display='flex';
+  const st=document.getElementById('coachNotesStatus'); st.textContent='Chargement…';
+  try{
+    const j=await (await fetch('/api/coach-notes')).json();
+    document.getElementById('coachNotesText').value=j.content||'';
+    document.getElementById('coachNotesDate').textContent=j.updated_at?`Mises à jour le ${new Date(j.updated_at).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.`:'';
+    st.textContent='';
+  }catch(e){ st.textContent='Impossible de charger les notes.'; }
+}
+function closeCoachNotes(){ document.getElementById('coachNotesOverlay').style.display='none'; }
+async function saveCoachNotes(){
+  const st=document.getElementById('coachNotesStatus'); st.textContent='Enregistrement…';
+  try{
+    const r=await fetch('/api/coach-notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:document.getElementById('coachNotesText').value})});
+    st.textContent=r.ok?'Enregistré ✓':'Erreur à l\'enregistrement';
+  }catch(e){ st.textContent='Erreur à l\'enregistrement'; }
+}
+
 function getTodaySession(){
   const now = new Date();
   return trainingPlan.find(s => s.day_num===now.getDate() && s.month===now.getMonth()+1) || null;

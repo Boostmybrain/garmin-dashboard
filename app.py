@@ -112,6 +112,13 @@ def init_db():
             color      TEXT,
             updated_at TEXT
         )""")
+        # Notes du coach : matériel, résultats des séances, règles données par Stef.
+        # Lues par la routine « Coach matin » à chaque passage (GET /api/coach-notes).
+        c.execute("""CREATE TABLE IF NOT EXISTS coach_notes(
+            id         INTEGER PRIMARY KEY CHECK(id=1),
+            content    TEXT,
+            updated_at TEXT
+        )""")
         c.execute("""CREATE TABLE IF NOT EXISTS meals(
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
             analyzed_at TEXT,
@@ -695,6 +702,36 @@ def api_update_training_order():
                   [json.dumps(sessions, ensure_ascii=False), row[0]])
         _log_sessions(c, sessions)
     return jsonify({"ok": True})
+
+
+@app.route("/api/coach-notes", methods=["GET"])
+def api_coach_notes_get():
+    """Notes du coach (texte libre) : la routine « Coach matin » les lit chaque matin."""
+    with sqlite3.connect(DATABASE) as c:
+        row = c.execute("SELECT content, updated_at FROM coach_notes WHERE id=1").fetchone()
+    return jsonify({"ok": True, "content": row[0] if row else "", "updated_at": row[1] if row else None})
+
+
+@app.route("/api/coach-notes", methods=["POST"])
+def api_coach_notes_post():
+    """Remplace les notes ({"content": ...}) ou ajoute une ligne à la fin ({"append": ...})."""
+    data = request.get_json(force=True) or {}
+    now = datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(DATABASE) as c:
+        row = c.execute("SELECT content FROM coach_notes WHERE id=1").fetchone()
+        current = row[0] if row else ""
+        if "content" in data:
+            content = str(data["content"])
+        elif data.get("append"):
+            content = (current.rstrip("\n") + "\n" if current else "") + str(data["append"]).strip()
+        else:
+            return jsonify({"error": "content ou append attendu"}), 400
+        if len(content) > 60000:
+            return jsonify({"error": "Notes trop longues (60 000 caractères max)"}), 400
+        c.execute("INSERT INTO coach_notes(id, content, updated_at) VALUES(1, ?, ?) "
+                  "ON CONFLICT(id) DO UPDATE SET content=excluded.content, updated_at=excluded.updated_at",
+                  [content, now])
+    return jsonify({"ok": True, "updated_at": now})
 
 
 # ──────────────────────────────────────────────

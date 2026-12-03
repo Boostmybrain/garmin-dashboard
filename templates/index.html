@@ -720,10 +720,15 @@
           <h2 style="font-size:20px;font-weight:700">Planning</h2>
           <p id="planWeekLabel" style="font-size:13px;color:var(--text2);margin-top:2px">Aucun plan chargé</p>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="import-btn" onclick="openCoachNotes()" style="background:var(--surface2);color:var(--text)" title="Matériel, résultats, consignes : le coach du matin les lit chaque jour">
+          <span>📝 Notes du coach</span>
+        </button>
         <button class="import-btn" onclick="openPlanModal()" style="background:var(--blue)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Charger un plan</span>
         </button>
+        </div>
       </div>
       <!-- Layout master-detail -->
       <div class="plan-layout" id="planLayout">
@@ -747,6 +752,24 @@
 
   </div><!-- /content -->
 </div><!-- /main -->
+
+<!-- MODAL NOTES DU COACH -->
+<div class="overlay" id="coachNotesOverlay" onclick="if(event.target===this)closeCoachNotes()" style="display:none">
+  <div class="modal" style="width:720px;max-width:94vw">
+    <div class="modal-header">
+      <h2 class="modal-title">📝 Notes du coach</h2>
+      <button class="modal-close" onclick="closeCoachNotes()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:10px">Matériel, résultats de séances, soirées prévues, douleurs… Le coach du matin lit ces notes chaque jour et elles priment sur ses consignes de départ. <span id="coachNotesDate"></span></p>
+      <textarea id="coachNotesText" style="width:100%;min-height:360px;font-family:inherit;font-size:13px;line-height:1.5;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);resize:vertical"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <span id="coachNotesStatus" style="font-size:12px;color:var(--text2);align-self:center"></span>
+        <button class="import-btn" onclick="saveCoachNotes()" style="background:var(--blue)"><span>Enregistrer</span></button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL PLANNING -->
 <div class="overlay" id="planOverlay" onclick="if(event.target===this)closePlanModal()" style="display:none">
